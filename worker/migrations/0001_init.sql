@@ -70,10 +70,11 @@ CREATE TABLE task_ticks (
 );
 
 CREATE TABLE subtask_ticks (
-  subtask_id TEXT NOT NULL REFERENCES subtasks(id) ON DELETE CASCADE,
-  date       TEXT NOT NULL,
-  updated_at TEXT NOT NULL,
-  deleted_at TEXT,
+  subtask_id       TEXT NOT NULL REFERENCES subtasks(id) ON DELETE CASCADE,
+  date             TEXT NOT NULL,
+  ticked_by_parent INTEGER NOT NULL DEFAULT 0 CHECK (ticked_by_parent IN (0, 1)),
+  updated_at       TEXT NOT NULL,
+  deleted_at       TEXT,
   PRIMARY KEY (subtask_id, date)
 );
 

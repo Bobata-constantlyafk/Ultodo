@@ -104,9 +104,12 @@ export interface Tick extends Synced {
 }
 
 // R6.8 — subtasks reset with each daily occurrence, so their ticks are per date.
+// tickedByParent lives here rather than on the subtask row: under a daily parent
+// each occurrence needs its own answer (R6.9).
 export interface SubtaskTick extends Synced {
   subtaskId: string;
   date: ISODate;
+  tickedByParent: boolean;
 }
 
 // R9.1–R9.9 — separate from tasks, a name and a plain-text body.

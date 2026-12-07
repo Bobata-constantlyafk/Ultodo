@@ -111,7 +111,7 @@ function tick(taskId: string, date: string, deletedAt: string | null = null): Ti
 }
 
 function subtaskTick(subtaskId: string, date: string): SubtaskTick {
-  return { subtaskId, date: d(date), updatedAt: stamp, deletedAt: null };
+  return { subtaskId, date: d(date), tickedByParent: false, updatedAt: stamp, deletedAt: null };
 }
 
 function records(parts: Partial<TaskRecords>): TaskRecords {

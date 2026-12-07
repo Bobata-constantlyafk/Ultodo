@@ -5,6 +5,7 @@
 // Behaviour only: nothing here reaches past the interface into an adapter's storage.
 
 import { describe, expect, it } from 'vitest';
+import { tickTask } from './operations';
 import type { DateSpan, UltodoStore } from './storage';
 import { toISODate } from './types';
 import type { CarryOnTask, DailyTask, Note, RegularTask, Subtask, User } from './types';
@@ -350,6 +351,98 @@ export function describeUltodoStore(label: string, makeStore: () => Promise<Ulto
       it('rejects a subtask whose parent does not exist', async () => {
         const store = await makeStore();
         await expect(store.saveSubtask(subtaskOf('nope'))).rejects.toThrow();
+      });
+    });
+
+    describe('applyWrites', () => {
+      it('writes a bundle of records in one call', async () => {
+        const store = await makeStore();
+        await store.saveTask(regularTask());
+        await store.saveSubtask(subtaskOf('task-regular'));
+
+        const writes = tickTask({
+          task: regularTask(),
+          subtasks: [subtaskOf('task-regular')],
+          subtaskTicks: [],
+          date: d('2026-12-07'),
+          done: true,
+          at: later,
+        });
+        await store.applyWrites(writes);
+
+        const span = await store.loadSpan(december);
+        expect((span.tasks[0] as RegularTask).doneDate).toBe('2026-12-07');
+        expect(span.subtasks[0]).toMatchObject({ doneDate: '2026-12-07', tickedByParent: true });
+      });
+
+      it('carries a parent tick and its occurrence ticks together', async () => {
+        const store = await makeStore();
+        await store.saveTask(dailyTask());
+        await store.saveSubtask(subtaskOf('task-daily'));
+
+        await store.applyWrites(
+          tickTask({
+            task: dailyTask(),
+            subtasks: [subtaskOf('task-daily')],
+            subtaskTicks: [],
+            date: d('2026-12-07'),
+            done: true,
+            at: later,
+          }),
+        );
+
+        const span = await store.loadSpan(december);
+        expect(span.ticks).toHaveLength(1);
+        expect(span.subtaskTicks[0]).toMatchObject({ tickedByParent: true });
+      });
+
+      it('accepts an empty bundle without complaint', async () => {
+        const store = await makeStore();
+        await expect(
+          store.applyWrites({ tasks: [], subtasks: [], ticks: [], subtaskTicks: [] }),
+        ).resolves.toBeUndefined();
+      });
+
+      it('undoes a parent tick and leaves a hand-ticked subtask done (R6.9)', async () => {
+        const store = await makeStore();
+        await store.saveTask(regularTask());
+        const byHand = subtaskOf('task-regular', {
+          id: 'by-hand',
+          doneDate: d('2026-12-04'),
+        });
+        const open = subtaskOf('task-regular', { id: 'open' });
+        await store.saveSubtask(byHand);
+        await store.saveSubtask(open);
+
+        await store.applyWrites(
+          tickTask({
+            task: regularTask(),
+            subtasks: [byHand, open],
+            subtaskTicks: [],
+            date: d('2026-12-07'),
+            done: true,
+            at: later,
+          }),
+        );
+
+        const ticked = await store.loadSpan(december);
+        await store.applyWrites(
+          tickTask({
+            task: regularTask({ doneDate: d('2026-12-07') }),
+            subtasks: ticked.subtasks,
+            subtaskTicks: [],
+            date: d('2026-12-07'),
+            done: false,
+            at: later,
+          }),
+        );
+
+        const after = await store.loadSpan(december);
+        const doneDates = new Map(
+          after.subtasks.map((subtask) => [subtask.id, subtask.doneDate]),
+        );
+        expect(doneDates.get('open')).toBeNull();
+        expect(doneDates.get('by-hand')).toBe('2026-12-04');
       });
     });
 

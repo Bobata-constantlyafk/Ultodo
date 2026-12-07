@@ -28,6 +28,10 @@ export interface TaskStore {
   // completed, a daily task records a tick on that date. Callers never branch.
   setTaskDone(taskId: string, date: ISODate, done: boolean): Promise<void>;
 
+  // Writes a bundle of records in one go. A parent tick changes the parent and
+  // every subtask it touched, and a half-applied tick is worse than none.
+  applyWrites(writes: TaskRecords): Promise<void>;
+
   saveSubtask(subtask: Subtask): Promise<void>;
   deleteSubtask(subtaskId: string): Promise<void>;
   setSubtaskDone(subtaskId: string, date: ISODate, done: boolean): Promise<void>;

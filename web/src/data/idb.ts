@@ -170,6 +170,42 @@ export function createIndexedDbStore(db: IDBDatabase): UltodoStore {
       };
     },
 
+    // One transaction for the whole bundle, outbox entries included: a parent tick
+    // that half-applied would leave subtasks ticked under an open parent.
+    async applyWrites(writes: TaskRecords): Promise<void> {
+      const transaction = db.transaction(
+        [stores.tasks, stores.subtasks, stores.ticks, stores.subtaskTicks, outboxStoreName],
+        'readwrite',
+      );
+
+      for (const task of writes.tasks) {
+        transaction.objectStore(stores.tasks).put(task);
+        enqueue(transaction, { kind: 'task', recordId: task.id, record: task });
+      }
+      for (const subtask of writes.subtasks) {
+        transaction.objectStore(stores.subtasks).put(subtask);
+        enqueue(transaction, { kind: 'subtask', recordId: subtask.id, record: subtask });
+      }
+      for (const tick of writes.ticks) {
+        transaction.objectStore(stores.ticks).put(tick);
+        enqueue(transaction, {
+          kind: 'tick',
+          recordId: `${tick.taskId}|${tick.date}`,
+          record: tick,
+        });
+      }
+      for (const tick of writes.subtaskTicks) {
+        transaction.objectStore(stores.subtaskTicks).put(tick);
+        enqueue(transaction, {
+          kind: 'subtaskTick',
+          recordId: `${tick.subtaskId}|${tick.date}`,
+          record: tick,
+        });
+      }
+
+      await settled(transaction);
+    },
+
     getTask(taskId: string): Promise<Task | null> {
       return readOne<Task>(stores.tasks, taskId);
     },
@@ -214,7 +250,13 @@ export function createIndexedDbStore(db: IDBDatabase): UltodoStore {
 
       // R6.8 — under a daily parent the tick belongs to that occurrence, not the subtask.
       if (parent.kind === 'daily') {
-        await putSubtaskTick({ subtaskId, date, updatedAt: now(), deletedAt: done ? null : now() });
+        await putSubtaskTick({
+          subtaskId,
+          date,
+          tickedByParent: false,
+          updatedAt: now(),
+          deletedAt: done ? null : now(),
+        });
         return;
       }
 
