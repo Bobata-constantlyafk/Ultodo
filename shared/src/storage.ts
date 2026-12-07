@@ -41,10 +41,20 @@ export interface NoteStore {
   deleteNote(noteId: string): Promise<void>;
 }
 
+// The shape of an R10.7 export, so every adapter writes the same file.
+export interface ExportedData {
+  user: User | null;
+  tasks: Task[];
+  subtasks: Subtask[];
+  ticks: Tick[];
+  subtaskTicks: SubtaskTick[];
+  notes: Note[];
+}
+
 export interface AccountStore {
   getUser(): Promise<User | null>;
   saveUser(user: User): Promise<void>;
-  exportAll(): Promise<string>; // R10.7 — everything as plain JSON
+  exportAll(): Promise<string>; // JSON of ExportedData (R10.7)
 }
 
 // What an adapter implements.

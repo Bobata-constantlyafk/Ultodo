@@ -6,7 +6,11 @@
   "exports": {
     "./types": "./src/types.ts",
     "./storage": "./src/storage.ts",
-    "./sync": "./src/sync-protocol.ts"
+    "./sync": "./src/sync-protocol.ts",
+    "./calendar": "./src/calendar.ts",
+    "./day": "./src/day.ts",
+    "./streaks": "./src/streaks.ts",
+    "./store-contract": "./src/store-contract.ts"
   },
   "scripts": {
     "typecheck": "tsc --noEmit"
