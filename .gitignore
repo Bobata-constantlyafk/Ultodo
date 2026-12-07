@@ -1,0 +1,11 @@
+node_modules/
+dist/
+coverage/
+
+# Wrangler state and local secrets — the bot token lives here, never in the tree
+.wrangler/
+.dev.vars
+*.local
+
+.DS_Store
+Thumbs.db

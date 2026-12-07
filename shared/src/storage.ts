@@ -1,0 +1,51 @@
+// The only data surface the app and the bot may import. Nothing here names a
+// storage mechanism: swapping IndexedDB, D1 or anything else touches one adapter.
+
+import type { ISODate, Note, Subtask, SubtaskTick, Task, Tick, User } from './types';
+
+export interface DateSpan {
+  from: ISODate;
+  to: ISODate;
+}
+
+// Raw records for a span. Placement onto days is computed, never stored
+// (DECISIONS #6), so the store hands these to the day-resolution rule as they are.
+export interface TaskRecords {
+  tasks: Task[];
+  subtasks: Subtask[];
+  ticks: Tick[];
+  subtaskTicks: SubtaskTick[];
+}
+
+export interface TaskStore {
+  loadSpan(span: DateSpan): Promise<TaskRecords>;
+  getTask(taskId: string): Promise<Task | null>;
+
+  saveTask(task: Task): Promise<void>;
+  deleteTask(taskId: string): Promise<void>;
+
+  // Kind-aware on purpose: a regular or carry-on task records the day it was
+  // completed, a daily task records a tick on that date. Callers never branch.
+  setTaskDone(taskId: string, date: ISODate, done: boolean): Promise<void>;
+
+  saveSubtask(subtask: Subtask): Promise<void>;
+  deleteSubtask(subtaskId: string): Promise<void>;
+  setSubtaskDone(subtaskId: string, date: ISODate, done: boolean): Promise<void>;
+}
+
+// Notes are independent of tasks (R9.1) and change for their own reasons.
+export interface NoteStore {
+  listNotes(): Promise<Note[]>;
+  getNote(noteId: string): Promise<Note | null>;
+  saveNote(note: Note): Promise<void>;
+  deleteNote(noteId: string): Promise<void>;
+}
+
+export interface AccountStore {
+  getUser(): Promise<User | null>;
+  saveUser(user: User): Promise<void>;
+  exportAll(): Promise<string>; // R10.7 — everything as plain JSON
+}
+
+// What an adapter implements.
+export interface UltodoStore extends TaskStore, NoteStore, AccountStore {}
