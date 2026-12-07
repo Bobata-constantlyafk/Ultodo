@@ -46,7 +46,8 @@ function repeatMatches(rule: RepeatRule, startDate: ISODate, date: ISODate): boo
 }
 
 // R3.9-R3.12 — from its start date until Stop, on every date the rule matches.
-function dailyOccursOn(task: DailyTask, date: ISODate): boolean {
+// Exported so streaks walk the same rule the views do, never a second copy of it.
+export function occursOn(task: DailyTask, date: ISODate): boolean {
   if (date < task.startDate) return false;
   if (task.endDate !== null && date > task.endDate) return false;
   return repeatMatches(task.repeat, task.startDate, date);
@@ -63,7 +64,7 @@ function appearsOn(task: Task, date: ISODate, today: ISODate): boolean {
       // settles on the day it was completed.
       return task.doneDate === null ? date === today : task.doneDate === date;
     case 'daily':
-      return dailyOccursOn(task, date);
+      return occursOn(task, date);
   }
 }
 
