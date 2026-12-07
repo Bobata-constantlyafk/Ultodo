@@ -1,0 +1,14 @@
+name = "ultodo"
+main = "src/index.ts"
+compatibility_date = "2026-12-07"
+
+# TELEGRAM_BOT_TOKEN and SESSION_SECRET are deliberately absent. Locally they come
+# from worker/.dev.vars, which is gitignored; in production from
+# `wrangler secret put`. Never from this file - it is in a public repo.
+
+[[d1_databases]]
+binding = "DB"
+database_name = "ultodo"
+migrations_dir = "migrations"
+# Replace after `npx wrangler d1 create ultodo`. The id is not a secret.
+database_id = "REPLACE_WITH_DATABASE_ID"

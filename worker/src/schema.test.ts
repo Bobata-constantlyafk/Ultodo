@@ -1,8 +1,9 @@
 import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
 import { DatabaseSync } from 'node:sqlite';
 import { beforeEach, describe, expect, it } from 'vitest';
 
-const migration = readFileSync(new URL('../migrations/0001_init.sql', import.meta.url), 'utf8');
+const migration = readFileSync(join(import.meta.dirname, '../migrations/0001_init.sql'), 'utf8');
 
 const now = '2026-12-07T09:00:00.000Z';
 let db: DatabaseSync;
