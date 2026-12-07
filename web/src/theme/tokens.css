@@ -1,0 +1,98 @@
+/* Every theme is the same set of custom properties with different values.
+   Switching a theme sets two attributes on <html> and nothing else - no classes
+   on components, no inline styles, no JavaScript-held colour.
+
+   Each theme carries a Primary, a Secondary and an Accent, one per task kind
+   (R4.10): regular = Primary, daily = Secondary, carry-on = Accent.
+
+   No blur anywhere (R11.18). Neon comes from saturated colour on a dark ground
+   plus a 1px bright border, because a blurred glow stutters a long scrolling list
+   on a phone. */
+
+:root {
+  --font-accent: 'Unbounded', system-ui, sans-serif;
+  --font-body: 'Onest', system-ui, sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, monospace;
+
+  /* The brand green is a constant, not a theme value (DECISIONS #19). */
+  --brand-green: #2f6b4f;
+
+  --radius: 10px;
+  --row-min-height: 48px; /* finger-sized (R12) */
+  --rail-width: 72px;
+  --bar-height: 64px;
+
+  --grid-texture: none;
+}
+
+/* Synthwave - the default (R11.11) */
+[data-theme='synthwave'][data-mode='dark'] {
+  --bg: #140d22;
+  --bg-raised: #1d1333;
+  --bg-sunken: #0d0818;
+  --text: #f2ecff;
+  --text-dim: #9d8fc4;
+  --border: #35265c;
+  --border-bright: #6f4fd8;
+
+  --primary: #8b5cf6;
+  --secondary: #22d3ee;
+  --accent: #fb3f8c;
+  --missed: #6b5a8f;
+
+  --grid-texture: linear-gradient(
+      to right,
+      rgb(139 92 246 / 7%) 1px,
+      transparent 1px
+    ),
+    linear-gradient(to bottom, rgb(139 92 246 / 7%) 1px, transparent 1px);
+}
+
+[data-theme='synthwave'][data-mode='light'] {
+  --bg: #f6f2ff;
+  --bg-raised: #ffffff;
+  --bg-sunken: #e9e0fb;
+  --text: #1c1033;
+  --text-dim: #6b5a8f;
+  --border: #d6c7f5;
+  --border-bright: #7c3aed;
+
+  --primary: #6d28d9;
+  --secondary: #0e7490;
+  --accent: #be185d;
+  --missed: #9b8cb8;
+}
+
+/* Chrome - light-first (R11.23) */
+[data-theme='chrome'][data-mode='light'] {
+  --bg: #f4f5f7;
+  --bg-raised: #ffffff;
+  --bg-sunken: #e6e8ec;
+  --text: #15181d;
+  --text-dim: #5e656f;
+  --border: #d2d6dd;
+  --border-bright: #8a929e;
+
+  --primary: #3f4650;
+  --secondary: #0f766e;
+  --accent: #b45309;
+  --missed: #9aa1ab;
+}
+
+[data-theme='chrome'][data-mode='dark'] {
+  --bg: #16181c;
+  --bg-raised: #1f2228;
+  --bg-sunken: #0f1114;
+  --text: #eef0f3;
+  --text-dim: #9aa1ab;
+  --border: #32363d;
+  --border-bright: #8a929e;
+
+  --primary: #c3cad4;
+  --secondary: #2dd4bf;
+  --accent: #fbbf24;
+  --missed: #676e78;
+
+  --grid-texture: linear-gradient(to right, rgb(255 255 255 / 4%) 1px, transparent 1px),
+    linear-gradient(to bottom, rgb(255 255 255 / 4%) 1px, transparent 1px);
+}

@@ -1,0 +1,109 @@
+/* Phone first: the bar sits at the bottom, under the thumb. From 768px up the same
+   markup becomes a left rail (R5.22). */
+
+.shell {
+  display: flex;
+  flex-direction: column;
+  min-height: 100%;
+}
+
+.shell-nav {
+  position: fixed;
+  inset: auto 0 0 0;
+  z-index: 10;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px;
+  height: var(--bar-height);
+  padding: 0 8px;
+  padding-bottom: env(safe-area-inset-bottom);
+  background-color: var(--bg-raised);
+  border-top: 1px solid var(--border);
+}
+
+.shell-nav-group {
+  display: flex;
+  gap: 4px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* The gap that sets Notes apart from the calendar views. */
+.shell-nav-group-apart {
+  margin-inline-start: 12px;
+  padding-inline-start: 12px;
+  border-inline-start: 1px solid var(--border);
+}
+
+.shell-nav-end {
+  margin-inline-start: auto;
+}
+
+.shell-nav-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  min-width: var(--row-min-height);
+  min-height: var(--row-min-height);
+  padding: 4px 8px;
+  border-radius: var(--radius);
+  color: var(--text-dim);
+}
+
+.shell-nav-item[aria-current='page'] {
+  color: var(--text);
+  background-color: var(--bg-sunken);
+  box-shadow: inset 0 0 0 1px var(--border-bright);
+}
+
+.shell-nav-label {
+  font-family: var(--font-accent);
+  font-size: 10px;
+  letter-spacing: 0.02em;
+}
+
+.shell-main {
+  flex: 1;
+  padding: 16px 16px calc(var(--bar-height) + 24px);
+}
+
+@media (min-width: 768px) {
+  .shell {
+    flex-direction: row;
+  }
+
+  .shell-nav {
+    inset: 0 auto 0 0;
+    flex-direction: column;
+    justify-content: flex-start;
+    width: var(--rail-width);
+    height: 100%;
+    padding: 16px 8px;
+    border-top: none;
+    border-inline-end: 1px solid var(--border);
+  }
+
+  .shell-nav-group {
+    flex-direction: column;
+  }
+
+  .shell-nav-group-apart {
+    margin: 12px 0 0;
+    padding: 12px 0 0;
+    border-inline-start: none;
+    border-top: 1px solid var(--border);
+  }
+
+  .shell-nav-end {
+    margin: auto 0 0;
+  }
+
+  .shell-main {
+    margin-inline-start: var(--rail-width);
+    padding: 24px 32px;
+  }
+}
