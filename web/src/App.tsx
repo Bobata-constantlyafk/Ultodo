@@ -1,47 +1,43 @@
-import { useEffect, useState } from 'react';
+import type { UltodoStore } from '@ultodo/shared/storage';
 import type { ColorMode, ThemeName } from '@ultodo/shared/types';
-import { NavShell, type Destination } from './nav/NavShell';
+import { useEffect, useState } from 'react';
+import { createIndexedDbStore, openUltodoDb } from './data/idb';
+import { Shell } from './Shell';
 import { applyTheme, defaultColorMode, defaultTheme, prefersDarkNow } from './theme/theme';
-
-const themeOrder: ThemeName[] = ['synthwave', 'chrome'];
-const modeOrder: ColorMode[] = ['system', 'light', 'dark'];
-
-function next<T>(values: T[], current: T): T {
-  const index = values.indexOf(current);
-  return values[(index + 1) % values.length] ?? current;
-}
 
 export function App() {
   const [theme, setTheme] = useState<ThemeName>(defaultTheme);
   const [mode, setMode] = useState<ColorMode>(defaultColorMode);
-  const [current, setCurrent] = useState<Destination>('daily'); // R5.25
+  const [store, setStore] = useState<UltodoStore | null>(null);
+  const [storageFailed, setStorageFailed] = useState(false);
 
   useEffect(() => {
     applyTheme(document.documentElement, theme, mode, prefersDarkNow());
   }, [theme, mode]);
 
-  return (
-    <NavShell
-      current={current}
-      onNavigate={setCurrent}
-      onOpenSettings={() => setMode((value) => next(modeOrder, value))}
-    >
-      <h1>ULTODO</h1>
-      <p>
-        No data yet. The shell, the themes and the fonts are in place; the views arrive in
-        Wave 4.
-      </p>
+  useEffect(() => {
+    let live = true;
 
-      <p>
-        Showing <strong>{current}</strong>.
-      </p>
+    openUltodoDb()
+      .then((db) => live && setStore(createIndexedDbStore(db)))
+      .catch(() => live && setStorageFailed(true));
 
-      <button type="button" onClick={() => setTheme((value) => next(themeOrder, value))}>
-        Theme: {theme}
-      </button>
-      <button type="button" onClick={() => setMode((value) => next(modeOrder, value))}>
-        Mode: {mode}
-      </button>
-    </NavShell>
-  );
+    return () => {
+      live = false;
+    };
+  }, []);
+
+  // Private browsing and blocked storage both land here. Without a local store
+  // there is nothing to show, so say that rather than render an empty app.
+  if (storageFailed) {
+    return (
+      <p className="app-state" role="alert">
+        ULTODO cannot use this browser’s storage. Leaving private browsing usually fixes it.
+      </p>
+    );
+  }
+
+  if (!store) return <p className="app-state">Opening ULTODO…</p>;
+
+  return <Shell store={store} theme={theme} mode={mode} onTheme={setTheme} onMode={setMode} />;
 }

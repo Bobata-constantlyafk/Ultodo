@@ -62,3 +62,12 @@ button {
     transition-duration: 0.01ms !important;
   }
 }
+
+.app-state {
+  display: grid;
+  place-items: center;
+  min-height: 100dvh;
+  padding: 2rem;
+  color: var(--text-dim);
+  text-align: center;
+}
