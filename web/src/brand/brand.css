@@ -1,0 +1,22 @@
+.logo {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.04em;
+  font-family: var(--font-accent);
+  font-weight: 700;
+  line-height: 0.92;
+  letter-spacing: 0.02em;
+  color: var(--text);
+}
+
+.logo-line {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.04em;
+}
+
+/* A brand constant: it does not follow the theme. */
+.logo-green {
+  color: var(--brand-green);
+}

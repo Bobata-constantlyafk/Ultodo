@@ -10,11 +10,7 @@
 }
 
 .signin-mark {
-  margin: 0;
-  font-family: var(--font-accent);
-  font-size: clamp(2.5rem, 12vw, 4rem);
-  letter-spacing: 0.02em;
-  color: var(--primary);
+  margin: 0 0 0.5rem;
 }
 
 .signin-pitch {

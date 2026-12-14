@@ -1,5 +1,6 @@
 import type { User } from '@ultodo/shared/types';
 import { useEffect, useState } from 'react';
+import { Logo } from '../brand/Logo';
 import { claimSignIn, startSignIn, type SignInStart } from './api';
 import './auth.css';
 
@@ -54,7 +55,9 @@ export function SignIn({ onSignedIn }: { onSignedIn: (user: User) => void }) {
 
   return (
     <main className="signin">
-      <h1 className="signin-mark">ULTODO</h1>
+      <h1 className="signin-mark">
+        <Logo size={56} />
+      </h1>
       <p className="signin-pitch">Every task sits on a day. Nothing hides in a list.</p>
 
       {phase.step === 'preparing' && <p className="signin-note">Preparing your link…</p>}
