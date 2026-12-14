@@ -10,5 +10,4 @@ compatibility_date = "2026-12-07"
 binding = "DB"
 database_name = "ultodo"
 migrations_dir = "migrations"
-# Replace after `npx wrangler d1 create ultodo`. The id is not a secret.
-database_id = "REPLACE_WITH_DATABASE_ID"
+database_id = "6b3705de-0efd-41fd-9160-bbae5d6db377"
