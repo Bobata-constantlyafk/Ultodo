@@ -1,7 +1,13 @@
-// UltodoStore against IndexedDB. Every write lands here first and appends to the
-// outbox in the same transaction; reads never touch the network.
+// UltodoStore against IndexedDB. A local edit lands here and appends to the outbox
+// in the same transaction; applyRemote does not queue. Reads never touch the network.
 
-import type { DateSpan, ExportedData, TaskRecords, UltodoStore } from '@ultodo/shared/storage';
+import type {
+  DateSpan,
+  ExportedData,
+  RemoteRecords,
+  TaskRecords,
+  UltodoStore,
+} from '@ultodo/shared/storage';
 import type {
   CarryOnTask,
   ISODate,
@@ -172,6 +178,25 @@ export function createIndexedDbStore(db: IDBDatabase): UltodoStore {
 
     // One transaction for the whole bundle, outbox entries included: a parent tick
     // that half-applied would leave subtasks ticked under an open parent.
+    async applyRemote(records: RemoteRecords): Promise<void> {
+      const transaction = db.transaction(
+        [stores.tasks, stores.subtasks, stores.ticks, stores.subtaskTicks, stores.notes],
+        'readwrite',
+      );
+
+      for (const task of records.tasks) transaction.objectStore(stores.tasks).put(task);
+      for (const subtask of records.subtasks) {
+        transaction.objectStore(stores.subtasks).put(subtask);
+      }
+      for (const tick of records.ticks) transaction.objectStore(stores.ticks).put(tick);
+      for (const tick of records.subtaskTicks) {
+        transaction.objectStore(stores.subtaskTicks).put(tick);
+      }
+      for (const note of records.notes) transaction.objectStore(stores.notes).put(note);
+
+      await settled(transaction);
+    },
+
     async applyWrites(writes: TaskRecords): Promise<void> {
       const transaction = db.transaction(
         [stores.tasks, stores.subtasks, stores.ticks, stores.subtaskTicks, outboxStoreName],
@@ -318,6 +343,22 @@ export function createIndexedDbStore(db: IDBDatabase): UltodoStore {
       return JSON.stringify(data, null, 2);
     },
   };
+}
+
+const cursorKey = 'syncCursor';
+
+export async function loadCursor(db: IDBDatabase): Promise<string | null> {
+  const transaction = db.transaction([stores.account], 'readonly');
+  const stored = await request<string | undefined>(
+    transaction.objectStore(stores.account).get(cursorKey),
+  );
+  return stored ?? null;
+}
+
+export async function saveCursor(db: IDBDatabase, cursor: string): Promise<void> {
+  const transaction = db.transaction([stores.account], 'readwrite');
+  transaction.objectStore(stores.account).put(cursor, cursorKey);
+  await settled(transaction);
 }
 
 export async function pendingWrites(db: IDBDatabase): Promise<OutboxEntry[]> {

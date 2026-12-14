@@ -61,5 +61,14 @@ export interface AccountStore {
   exportAll(): Promise<string>; // JSON of ExportedData (R10.7)
 }
 
+// Everything one pull delivered.
+export interface RemoteRecords extends TaskRecords {
+  notes: Note[];
+}
+
 // What an adapter implements.
-export interface UltodoStore extends TaskStore, NoteStore, AccountStore {}
+export interface UltodoStore extends TaskStore, NoteStore, AccountStore {
+  // Records that arrived from the server. Unlike applyWrites these must not be
+  // queued for sending, or a pull would push the server its own rows back.
+  applyRemote(records: RemoteRecords): Promise<void>;
+}

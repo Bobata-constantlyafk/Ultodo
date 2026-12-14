@@ -446,6 +446,65 @@ export function describeUltodoStore(label: string, makeStore: () => Promise<Ulto
       });
     });
 
+    describe('applyRemote', () => {
+      it('writes every kind of arriving record in one go', async () => {
+        const store = await makeStore();
+        const task = regularTask();
+
+        await store.applyRemote({
+          tasks: [task],
+          subtasks: [{
+            id: 'sub-1',
+            taskId: task.id,
+            title: 'Find the number',
+            position: 0,
+            doneDate: null,
+            tickedByParent: false,
+            updatedAt: stamp,
+            deletedAt: null,
+          }],
+          ticks: [{ taskId: task.id, date: d('2026-12-07'), updatedAt: stamp, deletedAt: null }],
+          subtaskTicks: [{
+            subtaskId: 'sub-1',
+            date: d('2026-12-07'),
+            tickedByParent: true,
+            updatedAt: stamp,
+            deletedAt: null,
+          }],
+          notes: [{ id: 'note-1', userId: 'u1', name: 'Shopping', body: 'milk', updatedAt: stamp, deletedAt: null }],
+        });
+
+        const span = await store.loadSpan(december);
+        expect(span.tasks).toHaveLength(1);
+        expect(span.subtasks).toHaveLength(1);
+        expect(span.ticks).toHaveLength(1);
+        expect(span.subtaskTicks).toHaveLength(1);
+        expect(await store.getNote('note-1')).toMatchObject({ body: 'milk' });
+      });
+
+      it('replaces a record it already holds', async () => {
+        const store = await makeStore();
+        await store.saveTask(regularTask());
+
+        await store.applyRemote({
+          tasks: [regularTask({ title: 'Renamed elsewhere', updatedAt: later })],
+          subtasks: [],
+          ticks: [],
+          subtaskTicks: [],
+          notes: [],
+        });
+
+        expect(await store.getTask('task-regular')).toMatchObject({ title: 'Renamed elsewhere' });
+      });
+
+      it('accepts an empty delivery', async () => {
+        const store = await makeStore();
+        await store.applyRemote({ tasks: [], subtasks: [], ticks: [], subtaskTicks: [], notes: [] });
+
+        expect((await store.loadSpan(december)).tasks).toEqual([]);
+      });
+    });
+
     describe('notes', () => {
       it('saves a note and reads it back', async () => {
         const store = await makeStore();
