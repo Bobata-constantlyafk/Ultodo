@@ -12,7 +12,8 @@ CREATE TABLE users (
   theme        TEXT NOT NULL DEFAULT 'synthwave' CHECK (theme IN ('synthwave', 'chrome')),
   color_mode   TEXT NOT NULL DEFAULT 'system' CHECK (color_mode IN ('light', 'dark', 'system')),
   created_at   TEXT NOT NULL,
-  updated_at   TEXT NOT NULL
+  updated_at   TEXT NOT NULL,
+  sync_seq     INTEGER NOT NULL DEFAULT 0
 );
 
 -- One row per task, whatever its kind. A daily task is one row plus a rule,
@@ -32,6 +33,7 @@ CREATE TABLE tasks (
   start_date  TEXT,
   end_date    TEXT,
   created_at  TEXT NOT NULL,
+  server_seq  INTEGER NOT NULL DEFAULT 0,
   updated_at  TEXT NOT NULL,
   deleted_at  TEXT,
 
@@ -44,7 +46,7 @@ CREATE TABLE tasks (
 
 CREATE INDEX tasks_by_user_date ON tasks (user_id, date);
 CREATE INDEX tasks_by_user_kind ON tasks (user_id, kind);
-CREATE INDEX tasks_by_user_updated ON tasks (user_id, updated_at);
+CREATE INDEX tasks_by_user_seq ON tasks (user_id, server_seq);
 
 CREATE TABLE subtasks (
   id               TEXT PRIMARY KEY,
@@ -53,17 +55,20 @@ CREATE TABLE subtasks (
   position         INTEGER NOT NULL,
   done_date        TEXT,
   ticked_by_parent INTEGER NOT NULL DEFAULT 0 CHECK (ticked_by_parent IN (0, 1)),
+  server_seq       INTEGER NOT NULL DEFAULT 0,
   updated_at       TEXT NOT NULL,
   deleted_at       TEXT
 );
 
 CREATE INDEX subtasks_by_task ON subtasks (task_id, position);
+CREATE INDEX subtasks_by_seq ON subtasks (server_seq);
 
 -- One row per daily occurrence that was ticked. Absence means not done;
 -- unticking soft-deletes so the change reaches other devices.
 CREATE TABLE task_ticks (
   task_id    TEXT NOT NULL REFERENCES tasks(id) ON DELETE CASCADE,
   date       TEXT NOT NULL,
+  server_seq INTEGER NOT NULL DEFAULT 0,
   updated_at TEXT NOT NULL,
   deleted_at TEXT,
   PRIMARY KEY (task_id, date)
@@ -73,6 +78,7 @@ CREATE TABLE subtask_ticks (
   subtask_id       TEXT NOT NULL REFERENCES subtasks(id) ON DELETE CASCADE,
   date             TEXT NOT NULL,
   ticked_by_parent INTEGER NOT NULL DEFAULT 0 CHECK (ticked_by_parent IN (0, 1)),
+  server_seq       INTEGER NOT NULL DEFAULT 0,
   updated_at       TEXT NOT NULL,
   deleted_at       TEXT,
   PRIMARY KEY (subtask_id, date)
@@ -83,11 +89,12 @@ CREATE TABLE notes (
   user_id    TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
   name       TEXT NOT NULL,
   body       TEXT NOT NULL DEFAULT '',
+  server_seq INTEGER NOT NULL DEFAULT 0,
   updated_at TEXT NOT NULL,
   deleted_at TEXT
 );
 
-CREATE INDEX notes_by_user_updated ON notes (user_id, updated_at DESC);
+CREATE INDEX notes_by_user_seq ON notes (user_id, server_seq);
 
 -- Auth rows are the server's own, not synced, so they carry expiry instead of
 -- updated_at and deleted_at.
