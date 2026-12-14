@@ -1,4 +1,5 @@
 import { Hono } from 'hono';
+import { authRoutes } from './auth/routes';
 import { ConfigurationError, requireEnv, type Env } from './env';
 
 const app = new Hono<{ Bindings: Env }>();
@@ -7,6 +8,8 @@ app.use('*', async (context, next) => {
   requireEnv(context.env);
   await next();
 });
+
+app.route('/', authRoutes());
 
 app.get('/health', async (context) => {
   await context.env.DB.prepare('SELECT 1').first();
