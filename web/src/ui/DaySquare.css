@@ -1,0 +1,73 @@
+.square {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  width: 100%;
+  height: 100%;
+  min-height: 72px;
+  padding: 6px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--bg-raised);
+  color: var(--text);
+  font: inherit;
+  text-align: start;
+  cursor: pointer;
+  overflow: hidden;
+}
+
+.square[aria-current='date'] {
+  border-color: var(--primary);
+}
+
+.square-label {
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  color: var(--text-dim);
+}
+
+.square-tasks {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+/* R4.10 - kind is colour. R4.3 - type is strength. */
+.square-task {
+  font-size: 0.75rem;
+  line-height: 1.3;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.square-task[data-kind='regular'] {
+  color: var(--primary);
+}
+
+.square-task[data-kind='carryon'] {
+  color: var(--accent);
+}
+
+.square-task[data-kind='daily'] {
+  color: var(--secondary);
+}
+
+.square-task[data-type='A'] {
+  font-weight: 700;
+}
+
+.square-task[data-type='C'] {
+  opacity: 0.7;
+}
+
+.square-task[data-done] {
+  text-decoration: line-through;
+  opacity: 0.5;
+}
+
+.square-more {
+  font-size: 0.6875rem;
+  color: var(--text-dim);
+}
