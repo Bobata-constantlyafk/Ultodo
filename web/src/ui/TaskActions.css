@@ -1,0 +1,32 @@
+/* R14.8 - the list drops under the task, never onto the row. */
+.actions {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  padding: 0 0 8px 44px;
+  list-style: none;
+}
+
+.action {
+  display: block;
+  width: 100%;
+  min-height: 44px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--text);
+  font: inherit;
+  text-align: start;
+  cursor: pointer;
+}
+
+.action-danger {
+  color: var(--missed);
+}
+
+.actions-warning {
+  margin: 0;
+  padding: 8px 0;
+  color: var(--text-dim);
+  font-size: 0.875rem;
+}
