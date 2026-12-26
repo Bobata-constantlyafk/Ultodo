@@ -1,0 +1,82 @@
+.row-group {
+  border-bottom: 1px solid var(--border);
+}
+
+.row {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  min-height: var(--row-min-height);
+  touch-action: pan-y;
+  transition: transform 120ms ease-out;
+}
+
+.row-title {
+  flex: 1;
+  min-width: 0;
+  min-height: 44px;
+  padding: 0 4px;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: start;
+  cursor: pointer;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* R4.10 - kind is colour, and it is the title that carries it. */
+.row-group[data-kind='regular'] .row-title {
+  color: var(--primary);
+}
+
+.row-group[data-kind='carryon'] .row-title {
+  color: var(--accent);
+}
+
+.row-group[data-kind='daily'] .row-title {
+  color: var(--secondary);
+}
+
+.row[data-done] .row-title {
+  color: var(--text-dim);
+  text-decoration: line-through;
+}
+
+/* R5.21 - a past day's unfinished task is quiet about it, never alarming. */
+.row[data-missed] .row-title {
+  color: var(--missed);
+}
+
+.row-steps {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  min-height: 44px;
+  padding: 0 6px;
+  border: 0;
+  background: none;
+  color: var(--text-dim);
+  font: inherit;
+  cursor: pointer;
+}
+
+.row-count {
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+}
+
+.row-actions {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--text-dim);
+  cursor: pointer;
+}

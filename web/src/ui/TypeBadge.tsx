@@ -7,7 +7,7 @@ export interface TypeBadgeProps {
   type: TaskType;
   // Leave this out and the badge is inert text. Daily tasks are permanently
   // type C, so a cycling badge there would be a lie and a dead tap target.
-  onCycle?: (next: TaskType) => void;
+  onCycle?: ((next: TaskType) => void) | undefined;
 }
 
 export function TypeBadge({ type, onCycle }: TypeBadgeProps) {
