@@ -1,0 +1,57 @@
+.steps {
+  padding: 0 0 8px 44px;
+}
+
+.steps-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.step {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  min-height: 36px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--text);
+  font: inherit;
+  text-align: start;
+  cursor: pointer;
+}
+
+.step-bullet {
+  flex: none;
+  width: 9px;
+  height: 9px;
+  border: 1px solid var(--text-dim);
+  border-radius: 50%;
+}
+
+/* R14.12 - a done step fills its bullet and the text goes struck and faded. */
+.step[aria-pressed='true'] .step-bullet {
+  background: var(--text-dim);
+}
+
+.step[aria-pressed='true'] .step-title {
+  color: var(--text-dim);
+  text-decoration: line-through;
+}
+
+.steps-input {
+  width: 100%;
+  min-height: 36px;
+  padding: 0;
+  border: 0;
+  border-bottom: 1px solid var(--border);
+  background: none;
+  color: var(--text);
+  font: inherit;
+}
+
+.steps-input::placeholder {
+  color: var(--text-dim);
+}
