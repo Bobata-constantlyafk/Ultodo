@@ -1,0 +1,48 @@
+.tick {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 44px;
+  min-height: 44px;
+  cursor: pointer;
+}
+
+.tick-input {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.tick-box {
+  position: relative;
+  display: block;
+  width: 20px;
+  height: 20px;
+  border: 1px solid var(--border-bright);
+  border-radius: 4px;
+}
+
+/* R11.12 - the box filling is one of the few things allowed to move. */
+.tick-box::after {
+  content: '';
+  position: absolute;
+  inset: 3px;
+  border-radius: 2px;
+  background: var(--primary);
+  transform: scale(0);
+  transition: transform 120ms ease-out;
+}
+
+.tick-input:checked + .tick-box::after {
+  transform: scale(1);
+}
+
+.tick-input:focus-visible + .tick-box {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}

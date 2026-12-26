@@ -1,0 +1,33 @@
+/* R4.3 - type is strength, not a different colour: A bold, B normal, C faded. */
+.badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 44px;
+  min-height: 44px;
+  font-family: var(--font-accent);
+  font-size: 0.8125rem;
+  line-height: 1;
+  color: var(--text);
+  user-select: none;
+}
+
+.badge[data-type='A'] {
+  font-weight: 700;
+}
+
+.badge[data-type='B'] {
+  font-weight: 500;
+}
+
+.badge[data-type='C'] {
+  font-weight: 500;
+  color: var(--text-dim);
+}
+
+.badge-button {
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+}
