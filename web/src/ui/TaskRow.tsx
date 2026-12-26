@@ -1,5 +1,5 @@
 import type { ResolvedTask } from '@ultodo/shared/day';
-import type { TaskType } from '@ultodo/shared/types';
+import type { TaskKind, TaskType } from '@ultodo/shared/types';
 import { ChevronDown, ChevronRight, MoreHorizontal } from 'lucide-react';
 import { useState } from 'react';
 import type { SubtaskHandlers, TaskAction } from './contracts';
@@ -25,7 +25,7 @@ export interface TaskRowProps extends SubtaskHandlers {
 
 // Which kind change the swipe performs, or none. Daily can never change kind
 // (R3.21) and carry-on can only be created on today (R3.14).
-function swipeActionFor(kind: string, isToday: boolean): TaskAction | null {
+function swipeActionFor(kind: TaskKind, isToday: boolean): TaskAction | null {
   if (kind === 'carryon') return 'makeRegular';
   if (kind === 'regular' && isToday) return 'makeCarryOn';
   return null;
